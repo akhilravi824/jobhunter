@@ -5,9 +5,13 @@ import json
 import os
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
 from backend.ats import https_url
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 POSITIVE = {"offered","conditional","transfer_only"}
 
@@ -52,7 +56,7 @@ class Store:
                       data=json.dumps(payload).encode() if payload is not None else None,
                       headers=headers, method="POST" if payload is not None else "GET")
         try:
-            with urlopen(req,timeout=30) as res:
+            with build_opener(NoRedirect()).open(req,timeout=30) as res:
                 raw = res.read()
                 return json.loads(raw) if raw else None
         except HTTPError as e:
@@ -63,7 +67,19 @@ class Store:
             raise ValueError("employer slug missing or ambiguous: "+slug)
         return rows[0]["id"]
     def upsert(self, row):
+        # A single controlled publisher is assumed. Preserve an existing verified
+        # date if this review cannot confirm one. Do not alter first_seen_at.
+        lookup = {"select":"posted_date,title,sponsorship_status,verified_at",
+                  "employer_id":"eq."+row["employer_id"],
+                  "requisition_id":"eq."+row["requisition_id"]}
+        old = self.request("jobs",lookup)
+        if old and row["posted_date"] is None:
+            row = {**row,"posted_date":old[0]["posted_date"]}
         self.request("jobs",{"on_conflict":"employer_id,requisition_id"},row)
+        saved = self.request("jobs",lookup)
+        if len(saved or []) != 1 or any(saved[0].get(k) != row[k]
+               for k in ("posted_date","title","sponsorship_status")):
+            raise RuntimeError("Upsert readback did not match; inspect database")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -87,7 +103,7 @@ def main():
             store.upsert(row_for_publish(c,ids[c["employer_slug"]]))
             count += 1
     finally:
-        print(f"Successful upsert requests: {count}/{len(approved)}; verify rows in database")
+        print(f"Verified upserts: {count}/{len(approved)}; verify rows in database")
 
 if __name__ == "__main__":
     main()
