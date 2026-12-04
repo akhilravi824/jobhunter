@@ -21,3 +21,22 @@ SELECT
   has_table_privilege('authenticated','public.profiles','SELECT') AS profile_read_granted,
   has_table_privilege('authenticated','public.saved_jobs','SELECT') AS saved_jobs_read_granted,
   has_table_privilege('service_role','public.jobs','INSERT') AS backend_insert_granted;
+
+-- Core effective privilege matrix: expect all 15 grants_match values true.
+WITH expected(role_name, table_name, allowed) AS (
+ VALUES ('anon','profiles',ARRAY[]::text[]),('anon','saved_jobs',ARRAY[]::text[]),
+ ('anon','employers',ARRAY[]::text[]),('anon','jobs',ARRAY[]::text[]),('anon','crawl_runs',ARRAY[]::text[]),
+ ('authenticated','profiles',ARRAY['SELECT','INSERT','UPDATE','DELETE']),
+ ('authenticated','saved_jobs',ARRAY['SELECT','INSERT','UPDATE','DELETE']),
+ ('authenticated','employers',ARRAY['SELECT']),('authenticated','jobs',ARRAY['SELECT']),
+ ('authenticated','crawl_runs',ARRAY[]::text[]),
+ ('service_role','profiles',ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']),
+ ('service_role','saved_jobs',ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']),
+ ('service_role','employers',ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']),
+ ('service_role','jobs',ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']),
+ ('service_role','crawl_runs',ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'])
+)
+SELECT role_name, table_name,
+ bool_and(has_table_privilege(role_name,'public.'||table_name,privilege)=(privilege=ANY(allowed))) AS grants_match
+FROM expected CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS p(privilege)
+GROUP BY role_name,table_name ORDER BY role_name,table_name;

@@ -1,5 +1,5 @@
 # Data contract v1
-Supabase URL: https://ugjvomfebvolcrwmoilc.supabase.co
+Supabase URL: https://uyxwccvsmontecbuklau.supabase.co
 Browser env: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY. Never expose service-role credentials.
 ## Tables
 profiles: user_id UUID (auth.uid), display_name, target_roles text[], skills text[], preferred_locations text[], visa_required boolean, created_at, updated_at. Upsert only current user.

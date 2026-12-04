@@ -1,6 +1,6 @@
 # Backend implementation status
 
-Implemented in source, runtime testing pending:
+Implemented in source; database foundation verified, end-to-end runtime testing pending:
 - Supabase initial migration and customer RLS.
 - Public Greenhouse/Ashby/Lever feed adapters, explicit coverage scope and bounded retries.
 - Conservative heuristic sponsorship classification; review gate before positive publication.
@@ -11,7 +11,24 @@ Implemented in source, runtime testing pending:
 Registry commands (dry-run first): python3 -m backend.registry path/to/authorized.csv --year 2024
 Add --apply only after reviewing output and applying the database migration; use an appropriately licensed data source. No 2026 Fortune membership is implied. Register verified ATS board tokens separately.
 
-Still pending: live tests, deployed DB, actual employer board registry population, Workday integration, scheduled ingestion, source-specific closure evidence, richer date provenance, full resume matching, admin API, auth integration tests, billing, commercial deployment. Do not present this as a launched service.
+Still pending: live ingestion tests, actual employer board registry population, reviewed Gemini Workday/frontend integration, scheduled ingestion, source-specific closure evidence, richer date provenance, full resume matching, admin API, browser Auth integration tests, billing, commercial deployment. Do not present this as a launched service.
 
-## Supabase target change (2026-12-04)
-New project: https://ugjvomfebvolcrwmoilc.supabase.co. Backend publisher allowlist and environment template updated. No authorized database administration connection is available in ChatGPT; schema migration has not been executed, old-project data has not been transferred, and connectivity has not been verified. Apply the existing foundation migration to the fresh destination only after inspecting its tables. See docs/SUPABASE_SETUP.md. Gemini frontend must use the new URL and matching publishable key.
+## Restored Supabase target (2026-12-04)
+
+Active project: https://uyxwccvsmontecbuklau.supabase.co. Publisher allowlist,
+environment template and data contract use this project; the retired project is
+rejected. Authenticated administration inspected the empty project, applied the
+existing foundation SQL unchanged, and verified five RLS tables, expected
+policies, all 15 role/table grant checks, and rollback-only two-user isolation.
+Remote foundation version: `20261204233740`; do not reapply the source migration.
+
+Backend tests: 21 passed with Python 3.12. The documented minimum is Python 3.10;
+the host's default Python 3.9 cannot import the existing type syntax.
+
+Gemini branch `feature/gemini-frontend-workday` was inspected at `c095010`.
+Its URL already matches the restored target; its frontend and Workday work were
+preserved without branch writes or merges. Deployment environment overrides and
+matching public key still need owner verification. Backend service credentials
+were not configured, and live ingestion/browser Auth flows remain unverified.
+Two existing security warnings on rls_auto_enable function execution grants
+remain for review. See `docs/SUPABASE_SETUP.md` for evidence and remaining steps.
