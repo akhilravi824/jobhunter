@@ -45,7 +45,7 @@ class Store:
         self.url = os.environ.get("SUPABASE_URL","").rstrip("/")
         self.key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY","")
         # Prevent sending the service credential to an arbitrary configured host.
-        if self.url != "https://uyxwccvsmontecbuklau.supabase.co" or not self.key:
+        if self.url != "https://ugjvomfebvolcrwmoilc.supabase.co" or not self.key:
             raise RuntimeError("Expected JobHunter project URL and server-only service role key")
     def request(self, table, query, payload=None):
         headers = {"apikey":self.key,"Authorization":"Bearer "+self.key,
