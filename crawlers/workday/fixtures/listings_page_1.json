@@ -1,0 +1,19 @@
+{
+  "total": 3,
+  "jobPostings": [
+    {
+      "title": "Senior Backend Engineer",
+      "externalPath": "/job/Austin-TX/Senior-Backend-Engineer_REQ-1001",
+      "locationsText": "Austin, TX",
+      "postedOn": "Posted 2 Days Ago",
+      "bulletFields": ["REQ-1001"]
+    },
+    {
+      "title": "Staff Data Platform Engineer",
+      "externalPath": "/job/Remote/Staff-Data-Platform-Engineer_REQ-1002",
+      "locationsText": "Remote",
+      "postedOn": "Posted 30+ Days Ago",
+      "bulletFields": ["REQ-1002"]
+    }
+  ]
+}

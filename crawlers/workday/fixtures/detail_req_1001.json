@@ -1,0 +1,17 @@
+{
+  "jobPostingInfo": {
+    "jobReqId": "REQ-1001",
+    "title": "Senior Backend Engineer",
+    "location": "Austin, TX",
+    "country": {
+      "alpha2Code": "US",
+      "descriptor": "United States of America"
+    },
+    "timeType": "Full time",
+    "workerSubType": "Regular",
+    "startDate": "2026-11-28",
+    "postedOn": "Posted 2 Days Ago",
+    "externalUrl": "https://examplecorp.wd5.myworkdayjobs.com/en-US/Careers/job/Austin-TX/Senior-Backend-Engineer_REQ-1001",
+    "jobDescription": "<p>Build distributed systems in Austin, TX.</p><p>Visa sponsorship is available for this position.</p>"
+  }
+}
