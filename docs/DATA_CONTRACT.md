@@ -1,0 +1,13 @@
+# Data contract v1
+Supabase URL: https://uyxwccvsmontecbuklau.supabase.co
+Browser env: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY. Never expose service-role credentials.
+## Tables
+profiles: user_id UUID (auth.uid), display_name, target_roles text[], skills text[], preferred_locations text[], visa_required boolean, created_at, updated_at. Upsert only current user.
+employers: id UUID, name, slug unique, sector, career_url, ats, fortune_rank, fortune_year, coverage_status, last_checked_at, coverage_note.
+jobs: id UUID, employer_id FK, requisition_id, title, location, employment_type, apply_url, posted_date nullable DATE, sponsorship_status (offered, conditional, transfer_only, denied, unknown), sponsorship_evidence nullable, status (open, closed, unknown), verified_at nullable timestamp, first_seen_at. Unique employer_id + requisition_id and apply_url. For verified jobs filter status=open, full_time, sponsorship_status in offered/conditional/transfer_only, verified_at non-null. Date sort posted_date descending NULLS LAST; never substitute first_seen_at for posted_date. Evidence is a short exact excerpt. Unknown is not eligibility.
+saved_jobs: user_id, job_id, status (saved, applied, interviewing, rejected, offered, withdrawn), notes, created_at, updated_at; composite PK. Upsert current user_id + job_id. No automatic applications.
+crawl_runs: service-only, not exposed to customers. Public employer coverage is sanitized and must not contain secrets.
+## Workday adapter contract
+Gemini owns crawlers/workday/. Use explicit configured tenant URLs, no blind guessing or access-control bypass. Return normalized records with employer slug, requisition_id, title, location, employment_type (full_time or unknown unless confirmed), apply_url, posted_date ISO date or null, full original text transiently for classification, and verification timestamp only for successful source reads. Do not persist full employer description by default. Capture pages checked, count, and blockers; no closure from a failed/partial crawl. Backend classifies and persists; no direct client writes. Do not treat visa sponsorship questions, historical sponsorship or generic employer policies as role-specific approval. Require U.S. location verification. No fabricated posting date.
+## Authentication
+Supabase email/password registration and login. Handle confirmation-required state, recovery, session expiry, sign-out, and error/empty/loading states. Authenticated users may select shared employers/jobs and own profile/saved jobs only. No admin controls until server authorization exists. No billing checkout until Stripe webhook and entitlement checks exist.

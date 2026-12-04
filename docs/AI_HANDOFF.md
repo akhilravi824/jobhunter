@@ -1,0 +1,4 @@
+# AI handoff
+ChatGPT branch: feature/chatgpt-backend. Gemini should branch from this commit for development or merge reviewed contract into develop/main first, then branch. PRs must state base branch and dependencies. Do not merge or force-push without review.
+Gemini: frontend/ React + TypeScript + Vite + Tailwind; crawlers/workday/ Python; UI for employer coverage, jobs, onboarding and tracker. Follow DATA_CONTRACT.md. Avoid editing supabase/ or backend/. Write fixture tests and build commands; configure commercial-use hosting only after approval of costs. Use fake fixture data only in explicit test/demo mode.
+ChatGPT: RLS migration, sponsorship classifier, other ATS adapters, ingestion, matching, billing and integration tests. Current commit is foundation only, not production deployment. Database not migrated and auth not live-tested. No actual jobs scraped by this commit.
