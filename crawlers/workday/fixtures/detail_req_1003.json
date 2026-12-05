@@ -1,0 +1,15 @@
+{
+  "jobPostingInfo": {
+    "jobReqId": "REQ-1003",
+    "title": "Product Engineer (UK)",
+    "location": "London, United Kingdom",
+    "country": {
+      "alpha2Code": "GB",
+      "descriptor": "United Kingdom"
+    },
+    "timeType": "Full time",
+    "startDate": "2026-12-01",
+    "externalUrl": "https://examplecorp.wd5.myworkdayjobs.com/en-US/Careers/job/London-UK/Product-Engineer_REQ-1003",
+    "jobDescription": "<p>Visa sponsorship is not available for this role.</p>"
+  }
+}
