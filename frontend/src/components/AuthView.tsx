@@ -405,8 +405,8 @@ export function AuthView() {
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-500">
-          Staging MVP — Authenticated users access only shared read-only job
-          catalogs and their own profile/tracker rows via Supabase RLS.
+          Your profile and application tracker are private to your account via
+          row-level security.
         </p>
       </div>
     </div>

@@ -97,7 +97,7 @@ export function Layout({
                 JobHunter
               </div>
               <div className="text-xs text-slate-500">
-                Visa-aware discovery MVP
+                Visa-aware job discovery
               </div>
             </div>
           </div>
