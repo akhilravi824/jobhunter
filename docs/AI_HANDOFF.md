@@ -25,3 +25,13 @@ resolved; authenticated browser testing is tracked in VERCEL_VERIFICATION.md.
 The automatic-RLS helper's browser execution grants were revoked separately
 (remote migration 20261204235740); both security warnings cleared and application
 RLS/grants and rollback-only isolation still pass. Do not reapply either migration.
+
+## Production account end-to-end result (2026-12-04)
+The localhost redirect bug was fixed in the Supabase dashboard: Site URL and the
+exact allowed callback now use https://jobhunter-green.vercel.app. The approved
+production test account completed confirmed login, private profile save/readback,
+full-reload session/profile persistence, and logout. Final session count was zero.
+No frontend source or Gemini branch changes were needed. Recovery email routing
+is correct, but full reset is unverified after otp_expired and an email quota
+error. Real job/tracker mutations were not tested against the empty catalog.
+Detailed scope and limitations are in VERCEL_VERIFICATION.md.

@@ -91,3 +91,17 @@ Run `supabase/verify_foundation.sql` for read-only structure, policy and grant
 checks. Run the entire `supabase/test_isolation.sql` in one SQL Editor execution
 as postgres; it rolls back its random-ID fixtures and raises on failure. Never
 run only its fixture setup section or replace its ROLLBACK with COMMIT.
+
+## Production Auth URL and live account test
+On 2026-12-04, the existing authenticated dashboard confirmed the Site URL was
+http://localhost:3000 and the redirect allowlist was empty. Both the Site URL and
+an exact allowed redirect were set to https://jobhunter-green.vercel.app and
+verified after saving. No wildcard or unrelated callback origin was added.
+
+The approved live test account completed signup/email confirmation, login,
+profile save/readback, reload persistence and logout on the Vercel deployment.
+Its labeled private profile and account remain; all test sessions were cleared.
+A fresh recovery email points to Vercel, but its callback returned otp_expired;
+a further request hit the email rate limit. Complete recovery must be retested
+when the quota permits a fresh link. Actual job/tracker mutations also remain
+untested because the catalog is empty. See VERCEL_VERIFICATION.md for exact scope.

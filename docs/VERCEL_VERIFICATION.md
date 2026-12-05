@@ -40,17 +40,54 @@ browser RLS policy is expected; browser roles have no table privileges.
 All 15 application table/role grant checks and the rollback-only two-user
 database isolation script passed again after this change.
 
-## Pending authenticated browser checks
+## Live account end-to-end test
 
-The production confirmation/recovery redirect configuration requires the owner's
-Supabase Dashboard session. The database connector does not expose Auth URL
-configuration. No Auth protections were disabled to bypass this requirement.
+Tested against the production Vercel site with one explicitly approved test
+account. No demo mode or local frontend was used for these checks.
 
-After the redirect configuration is verified, complete signup/email confirmation,
-sign-in, profile save/readback, session restore, two-account isolation, sign-out,
-and recovery through the production Vercel frontend. Enter passwords directly in
-the browser; do not store them in repository fixtures or chat. No authenticated
-browser success is claimed yet.
+| Check | Result |
+| --- | --- |
+| Signup and confirmation email delivery | Passed; test account created and email confirmed |
+| Password length validation | Server rejected a password over its 72-character limit; valid-length signup then succeeded |
+| Login with confirmed account | Passed |
+| Private profile save | Passed; database readback confirmed every submitted test field |
+| Session persistence after full reload | Passed |
+| Profile reload from Supabase | Passed; all saved test values reappeared |
+| Jobs, Employer Coverage and Tracker views | Passed for the empty catalog |
+| Logout | Passed; login form returned and server refresh sessions were cleared |
+| Full reload after logout | Passed; authenticated workspace remained inaccessible |
+| Re-login followed by final logout | Passed; final server check confirmed no test-account sessions remained |
+
+The test account and its clearly labeled private test profile were retained.
+Passwords, tokens, email links and personal account identifiers are not stored in
+this repository. No employers or jobs were fabricated or seeded.
+
+## Localhost redirect bug — fixed
+
+The owner's existing Supabase Dashboard session showed:
+- Previous Site URL: http://localhost:3000
+- Previous Redirect URLs: none
+
+Saved and verified:
+- Site URL: https://jobhunter-green.vercel.app
+- Exact allowed redirect: https://jobhunter-green.vercel.app
+
+A newly issued recovery email contained the production Vercel redirect, and its
+callback navigated to that origin instead of localhost. The callback itself was
+rejected by Supabase with access_denied / otp_expired (invalid or expired link).
+One additional recovery request was rejected with email rate limit exceeded.
+No more email requests were made, no limits were weakened, and no paid email
+service was added. A complete password-reset flow therefore remains unverified;
+this report does not claim it passed. Use a newly issued link when the email
+quota permits another request. Existing confirmation/recovery links are one-use
+and may already be consumed or expired.
+
+## Remaining coverage
+
+The catalog has zero jobs and employers, so saving a real role and updating or
+removing a tracker entry were not exercised in the production browser. Two-user
+isolation passed at the database role level, but a two-account browser test was
+not performed. No full password change or session-expiry simulation was run.
 
 The Python ingestion runtime is separate from the Vite frontend. Its service
 credential and human-reviewed employer/job inputs are not configured by adding
