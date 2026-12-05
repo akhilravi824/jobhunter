@@ -16,3 +16,12 @@ changed, merged or cherry-picked. Gemini should confirm local/hosting overrides
 and the matching publishable key, then coordinate browser Auth tests. Never
 place the backend service_role credential in VITE_ variables. See
 SUPABASE_SETUP.md for database results, version mapping and outstanding work.
+
+## Vercel production and security follow-up
+Production https://jobhunter-green.vercel.app was redeployed from unchanged
+Gemini commit c095010 with the public key configured in Vercel Production and
+Preview. No frontend source or branch was changed. The missing-key banner is
+resolved; authenticated browser testing is tracked in VERCEL_VERIFICATION.md.
+The automatic-RLS helper's browser execution grants were revoked separately
+(remote migration 20261204235740); both security warnings cleared and application
+RLS/grants and rollback-only isolation still pass. Do not reapply either migration.

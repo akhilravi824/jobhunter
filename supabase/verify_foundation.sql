@@ -40,3 +40,11 @@ SELECT role_name, table_name,
  bool_and(has_table_privilege(role_name,'public.'||table_name,privilege)=(privilege=ANY(allowed))) AS grants_match
 FROM expected CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) AS p(privilege)
 GROUP BY role_name,table_name ORDER BY role_name,table_name;
+
+-- Browser roles must not execute the automatic-RLS SECURITY DEFINER helper.
+SELECT
+  NOT has_function_privilege('anon','public.rls_auto_enable()','EXECUTE') AS anon_helper_execution_blocked,
+  NOT has_function_privilege('authenticated','public.rls_auto_enable()','EXECUTE') AS authenticated_helper_execution_blocked,
+  has_function_privilege('postgres','public.rls_auto_enable()','EXECUTE') AS helper_owner_access_retained,
+  has_function_privilege('service_role','public.rls_auto_enable()','EXECUTE') AS helper_service_access_retained,
+  (SELECT evtenabled='O' FROM pg_event_trigger WHERE evtname='ensure_rls') AS automatic_rls_trigger_enabled;

@@ -64,20 +64,26 @@ The project has an enabled publishable key; keys are not committed here.
 
 Before live use, verify email/password signup/sign-in, confirmation and recovery,
 allowed redirect URLs, sign-out/session expiry, and two-account behavior through
-the frontend. Run reviewed ingestion only after privately configuring the backend
-credential and a verified employer registry. No deployment, paid service, data
-transfer, billing, or automatic job applications were performed.
+the production Vercel frontend. Run reviewed ingestion only after privately configuring the backend
+credential and a verified employer registry. The existing Vercel frontend was redeployed; no paid service, data transfer,
+billing, or automatic job applications were performed.
 
-## Existing security advisories
+## Security follow-up and Vercel deployment
 
-The advisor reports two WARN findings on the existing
-`public.rls_auto_enable()` SECURITY DEFINER helper: anon and authenticated can
-execute it. This helper is not created by the foundation migration. Its grants
-were left unchanged to preserve existing project work; review them before launch:
-[anonymous execution](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable)
-and [authenticated execution](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable).
-The INFO finding for crawl_runs having RLS without policies is expected: browser
-roles have no table grants, and service_role owns ingestion access.
+On 2026-12-04, the two helper-function execution warnings were fixed by revoking
+EXECUTE on public.rls_auto_enable() from PUBLIC, anon and authenticated. The
+helper definition, owner, service_role grant and ensure_rls event trigger were
+preserved. Source migration: 20261204235720_restrict_rls_auto_enable_execute.sql;
+Supabase recorded remote version 20261204235740. Do not reapply it. Verification
+confirmed the browser roles cannot execute it, owner/service access remains,
+and the event trigger is enabled. Both WARN findings cleared; the expected
+crawl_runs INFO remains. All application grant and rollback-only isolation
+checks passed again after this fix.
+
+The Vercel production frontend was rebuilt from the existing Gemini source with
+the correct publishable key. Its live sign-in is enabled and the missing-key
+banner is gone. See [VERCEL_VERIFICATION.md](VERCEL_VERIFICATION.md) for the exact
+deployment, completed live checks, and remaining authenticated-browser checks.
 
 ## Rechecking safely
 

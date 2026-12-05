@@ -27,8 +27,10 @@ the host's default Python 3.9 cannot import the existing type syntax.
 
 Gemini branch `feature/gemini-frontend-workday` was inspected at `c095010`.
 Its URL already matches the restored target; its frontend and Workday work were
-preserved without branch writes or merges. Deployment environment overrides and
-matching public key still need owner verification. Backend service credentials
+preserved without branch writes or merges. Vercel Production and Preview now have the matching public key, and the
+existing project URL was confirmed. Backend service credentials
 were not configured, and live ingestion/browser Auth flows remain unverified.
-Two existing security warnings on rls_auto_enable function execution grants
-remain for review. See `docs/SUPABASE_SETUP.md` for evidence and remaining steps.
+Both rls_auto_enable execution-grant security warnings were resolved with a
+permission-only migration; application RLS/grants and two-user isolation passed
+again. The existing Vercel frontend was redeployed with its public key and the
+live missing-key error is fixed. See VERCEL_VERIFICATION.md for browser-test status. See `docs/SUPABASE_SETUP.md` for evidence and remaining steps.
