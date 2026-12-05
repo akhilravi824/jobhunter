@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import unittest
 from pathlib import Path
 from typing import Any, Optional
 
+from backend.publish import row_for_publish
 from backend.sponsorship import classify
 from crawlers.workday import (
     HttpResponse,
     WorkdayAdapter,
     WorkdayTenantConfig,
+    build_review_bundle,
     normalize_employment_type,
     parse_workday_posted_date,
     strip_html_to_text,
@@ -279,6 +282,43 @@ class WorkdayAdapterFixtureTests(unittest.TestCase):
         self.assertEqual(result.records_count, 2)
         self.assertEqual([r.requisition_id for r in result.records], ["REQ-1001", "REQ-1003"])
         self.assertEqual(result.blockers[0].code, "upstream_error")
+
+    def test_review_export_compatible_with_backend_publish(self) -> None:
+        fresh_ts = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
+        adapter = WorkdayAdapter(
+            _make_config(page_size=2, max_pages=10),
+            fetcher=self._fixture_fetcher,
+            clock=lambda: fresh_ts,
+        )
+        result = adapter.crawl()
+        bundle = build_review_bundle([result])
+
+        self.assertEqual(len(bundle["runs"]), 1)
+        self.assertEqual(len(bundle["candidates"]), 3)
+
+        first = bundle["candidates"][0]
+        self.assertFalse(first["reviewed"])
+        self.assertIsNone(first["reviewed_posted_date"])
+        self.assertEqual(first["source_posted_date"], "2026-11-28")
+        self.assertNotIn("transient_source_text", first)
+
+        # Unreviewed candidate must be rejected by backend.publish.row_for_publish
+        with self.assertRaises(ValueError):
+            row_for_publish(first, "emp-uuid-1")
+
+        # After explicit human review confirmation, row_for_publish accepts it
+        reviewed_candidate = {
+            **first,
+            "reviewed": True,
+            "review_note": "Confirmed active employer URL and sponsorship wording.",
+            "reviewed_posted_date": first["source_posted_date"],
+        }
+        row = row_for_publish(reviewed_candidate, "emp-uuid-1")
+        self.assertEqual(row["employer_id"], "emp-uuid-1")
+        self.assertEqual(row["requisition_id"], "REQ-1001")
+        self.assertEqual(row["employment_type"], "full_time")
+        self.assertEqual(row["sponsorship_status"], "offered")
+        self.assertEqual(row["posted_date"], "2026-11-28")
 
 
 if __name__ == "__main__":

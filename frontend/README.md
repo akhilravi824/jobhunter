@@ -10,6 +10,8 @@ VITE_SUPABASE_URL=https://uyxwccvsmontecbuklau.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-or-anon-key>
 # Optional: set to true only when intentionally running with local test fixtures
 # VITE_DEMO_MODE=false
+# Optional: set to true in public production to hide the Demo Mode button on the login screen
+# VITE_HIDE_DEMO_BUTTON=false
 ```
 
 Never place `SUPABASE_SERVICE_ROLE_KEY` or any secret in `VITE_*` variables.
@@ -23,6 +25,8 @@ npm run dev
 npm run typecheck
 npm run test
 npm run build
+# Two-account live RLS isolation verification (requires two confirmed test accounts in env):
+npm run verify:rls
 ```
 
 ## Contract & Safety Guardrails

@@ -149,9 +149,10 @@ export function AuthView() {
                 <code className="rounded bg-slate-200 px-1">
                   VITE_SUPABASE_PUBLISHABLE_KEY
                 </code>{" "}
-                in <code className="rounded bg-slate-200 px-1">frontend/.env.local</code>{" "}
-                to use live authentication. Never use a service-role key in browser
-                config.
+                in your hosting environment variables (or{" "}
+                <code className="rounded bg-slate-200 px-1">frontend/.env.local</code>{" "}
+                locally) to enable live authentication. Never use a service-role
+                key in browser config.
               </p>
             </div>
           )}
@@ -385,20 +386,22 @@ export function AuthView() {
             </>
           )}
 
-          <div className="mt-6 border-t border-slate-200 pt-5">
-            <p className="mb-2.5 text-xs text-slate-500">
-              Want to inspect the UI with local fixture data (no live Supabase
-              connection or scraped jobs)?
-            </p>
-            <button
-              type="button"
-              onClick={enterDemoMode}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <FlaskConical className="h-4 w-4 text-amber-600" />
-              Launch Demo Mode (Fixture Data)
-            </button>
-          </div>
+          {import.meta.env.VITE_HIDE_DEMO_BUTTON !== "true" && (
+            <div className="mt-6 border-t border-slate-200 pt-5">
+              <p className="mb-2.5 text-xs text-slate-500">
+                Want to inspect the UI with local fixture data (no live Supabase
+                connection or scraped jobs)?
+              </p>
+              <button
+                type="button"
+                onClick={enterDemoMode}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                <FlaskConical className="h-4 w-4 text-amber-600" />
+                Launch Demo Mode (Fixture Data)
+              </button>
+            </div>
+          )}
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-500">
