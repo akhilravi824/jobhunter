@@ -1,0 +1,61 @@
+name: Daily Auto-Sync Jobs
+on:
+  schedule:
+    - cron: "0 12 * * *" # Runs daily at 12:00 UTC (~6-7 AM US Central)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run dry-run only (do not write to Supabase)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  auto-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check required GitHub Secrets
+        env:
+          SOURCES_JSON: ${{ secrets.JOBHUNTER_SOURCES_JSON }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ -z "$SOURCES_JSON" ]; then
+            echo "::error::Missing secret JOBHUNTER_SOURCES_JSON. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if [ "$DRY_RUN" != "true" ]; then
+            if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+              echo "::error::Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY secret. Add both under Settings -> Secrets and variables -> Actions."
+              exit 1
+            fi
+          fi
+          printf '%s\n' "$SOURCES_JSON" > sources.json
+      - name: Run JobHunter auto-sync
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python3 -m crawlers.auto_sync --sources sources.json --summary-out sync-summary.json
+          else
+            python3 -m crawlers.auto_sync --sources sources.json --apply --summary-out sync-summary.json
+          fi
+      - name: Upload sanitized sync summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-sync-summary
+          path: sync-summary.json
+          retention-days: 14
+          if-no-files-found: ignore
