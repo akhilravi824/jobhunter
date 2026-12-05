@@ -1,0 +1,3 @@
+# JobHunter architecture (MVP)
+Shared catalog: crawl employers once, then personalize per user. The web client uses Supabase Auth and PostgREST with the public publishable/anon key only. RLS separates customer data. Crawler is a trusted server process with a secret stored outside Git. No client may write shared jobs or coverage. No payment gates until server-enforced entitlements exist.
+Gemini owns frontend/ and crawlers/workday/. ChatGPT owns supabase/, backend/, other crawlers, and shared contracts. Use feature branches and PRs. No direct production schema changes before review. Initial target is a staging/limited beta; public paid launch requires two-account isolation tests, security and privacy review, email delivery, verified ingestion and commercial hosting terms.
